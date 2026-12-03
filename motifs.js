@@ -2,15 +2,15 @@ const colors=['#bf5735','#dcaa49','#64774d','#326465','#eee0bf','#403c36'];
 const colorNames=['柿子橙','麦穗金','苔藓绿','松针青','奶油白','炭灰'];
 const designs=[{name:'林间小狐',en:'Woodland Fox'},{name:'野生蘑菇',en:'Forest Mushrooms'},{name:'盛夏花束',en:'Summer Bouquet'}];
 const leaf='M0 0 Q-8 -10 -2 -22 Q8 -13 0 0Z';
-function artwork(type,mode='preview',sewn=[],uid='a'){
+function artwork(type,uid='a',preview=true){
  let defs='',base='',parts=[],seq=0;
  function satin(d,c,angle,transform='',part=false,point=null){
-  let n=parts.length, done=!part||mode==='preview'||n<sewn.length;
-  let color=part&&mode!=='preview'&&n<sewn.length?colors[sewn[n]]:colors[c];
-  let id=uid+(seq++), fill=done?'url(#p'+id+')':'#e8dfc9';
+  let done=!part||preview;
+  let color=colors[c];
+  let id=uid+(seq++), fill=done?'url(#p'+id+')':'none';
   defs+='<pattern id="p'+id+'" width="4.1" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate('+angle+')"><rect width="5" height="8" fill="'+color+'"/><path d="M.45 -1 Q1 2 .5 8" fill="none" stroke="#231a12" opacity=".32" stroke-width=".95"/><path d="M1.55 -1 Q2.2 3 1.6 8" fill="none" stroke="#fff3d1" opacity=".45" stroke-width=".8"/><path d="m2.5 5 1 -2" stroke="#fff" opacity=".22" stroke-width=".7"/></pattern>';
   let s='<path transform="'+transform+'" d="'+d+'" fill="'+fill+'" stroke="'+(done?color:'#a99f89')+'" stroke-width="'+(done?1.8:1.4)+'" '+(done?'':'stroke-dasharray="4 3"')+' stroke-linejoin="round"/>';
-  if(part)parts.push({s,point,c});else base+=s;
+  if(part)parts.push({s,d,angle,c});else base+=s;
  }
  function stem(d){base+='<path d="'+d+'" fill="none" stroke="#596849" stroke-width="3" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#c5c39b" stroke-width="1" stroke-dasharray="5 3"/>'}
  function foliage(){
@@ -46,6 +46,5 @@ function artwork(type,mode='preview',sewn=[],uid='a'){
  let d='';for(let k=0;k<8;k++){let a=k*Math.PI/4;const pt=(u,v)=>[x+(u*Math.cos(a)-v*Math.sin(a))*r,y+(u*Math.sin(a)+v*Math.cos(a))*r].join(' ');d+='M'+pt(0,0)+' Q'+pt(-16,-14)+' '+pt(-6,-24)+' Q'+pt(9,-32)+' '+pt(9,-17)+' Q'+pt(8,-7)+' '+pt(0,0)+'Z '}
  p(d,c,36,[x,y-18*r]);p('M'+(x-7)+' '+y+'a7 7 0 1 0 14 0a7 7 0 1 0 -14 0',c===1?5:1,78,[x,y]);}
  }
- let marker='';if(mode==='play'&&sewn.length<parts.length){let [x,y]=parts[sewn.length].point;marker='<g class="target" transform="translate('+x+' '+y+')"><circle r="13" fill="transparent"/><circle r="8" fill="#fbf7e8" stroke="#8c462e" stroke-width="1.5"/><circle r="3" fill="#a14b32"/></g>'}
- return {svg:'<defs>'+defs+'</defs>'+base+parts.map(o=>o.s).join('')+marker,parts};
+ return {svg:'<defs>'+defs+'</defs>'+base+parts.map(o=>o.s).join(''),parts};
 }
